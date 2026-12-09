@@ -1,62 +1,95 @@
 # SpyDetector
 Scans every app for spy-like permission + internet combinations, graded LOW, MEDIUM, HIGH
 
+![Spy Detector poster](docs/spy-detector-poster.png)
+
+*Spy Detector, on the phone it audits.*
+
+![Spy Detector running](docs/spy-detector.jpg)
+
+*At work on the builder's own phone — 125 apps scanned, 25 HIGH, 26 MEDIUM. Note the "? sent / ? received" columns: where the system gives no numbers, the app shows "?" rather than inventing them. That honesty is Lesson 4 below.*
+
 ---
 
-A permission alone is innocent. A permission plus a road out is the story.
-Spy Detector audits every app on the phone, grades the spy risk of the
-*combination*, and shows its work — written in **plain Java**, built
-**without Gradle**, small enough to read all of it (thirteen Java files,
-about 2,700 lines).
+## A study app, not just a scanner
 
-It was built from one question: can you detect an app running like a spy —
-collecting data, then sending it to the outside world? This is the answer
-that fits in a phone: not a guess about intentions, but an audit of
-capabilities. What an app *can* do is written in its manifest, in the open.
+Spy Detector is a working tool — but it was also built to be *read*. It is
+written in plain Java, built without Gradle, in thirteen files of about
+2,700 lines, so a student can hold the whole of it and understand every
+statement. If you are learning Android, this repository teaches five
+lessons. They are worth more than the app.
 
-## How the grading works
+### Lesson 1 — The manifest is a public promise
 
-- **LOW** — no INTERNET permission. Whatever it collects stays on the phone.
-- **MEDIUM** — INTERNET plus one or two sensitive capabilities.
-- **HIGH** — INTERNET plus three or more: it can see, hear, locate — and send.
+Everything an app *can* do is declared in its `AndroidManifest.xml` before
+it ever runs: which permissions it holds, which services it binds, what it
+is allowed to touch. Spy Detector invents nothing — it reads what every
+app has already published about itself. **Before you study any app, read
+its manifest. It is the contract; the code is only the delivery.**
 
-The grade counts **capabilities, not permission strings** (v2.1): fine and
-coarse location are one capability at two precisions, so they count once.
-An earlier version counted them twice and pushed honest apps over the
-HIGH line; the builder's own travel app caught the fault, and the model
-was corrected. That correction is part of the study.
+### Lesson 2 — Risk lives in combinations, not in single permissions
 
-## What it does
+A microphone alone is a voice recorder. A microphone plus INTERNET is a
+room that can be listened to from anywhere on Earth. Neither permission is
+"bad" — the *combination* is the capability, and the capability is the
+risk. Spy Detector grades combinations:
 
-- **The scan** — every installed app listed with its risk badge, and the
-  data it has sent and received.
-- **Detail screen** — the full permission list behind any badge, with a
-  CLOSE button.
-- **App activity** and **24-hour data history** (mobile + WiFi), read under
-  the Usage access grant you give in Settings.
-- **Device admins list** — which apps hold the phone's deepest powers
-  (lock, wipe, password rules), where a spy would want to live.
-- **Notification log** — titles only, never bodies — under the notification
-  listener grant.
-- **Overlay Catcher** — flags background apps drawing windows over others,
-  the classic spy posture, through an accessibility service you enable.
-- **Spy Detector itself holds no INTERNET permission.** The watcher has
-  no road out; that is deliberate, and you can verify it in the manifest.
+| Grade | Meaning |
+|-------|---------|
+| **LOW** | No INTERNET permission — whatever it collects stays on the phone |
+| **MEDIUM** | INTERNET + 1–2 sensitive capabilities |
+| **HIGH** | INTERNET + 3 or more — it can see, hear, locate, *and send* |
 
-## The honest limits — read this before trusting it
+A HIGH grade is a statement about capability, not a conviction. Plenty of
+honest apps hold powerful combinations. The badge tells you *where to
+look*, not *what to conclude* — grading evidence without overclaiming is
+itself a skill this app is teaching.
 
-- It sees **how much** data an app moves and **which** permissions it
-  holds — not **what** the data is or **where** it goes. No tool on a
-  stock phone can see that; one that claims to is guessing.
-- A HIGH grade is a statement about capability, not a conviction. Plenty
-  of honest apps hold powerful combinations; the badge tells you where
-  to look, not what to conclude.
-- On some phones the per-app traffic figures read unavailable (the
-  system's TrafficStats answers −1); the app shows that plainly rather
-  than inventing numbers.
-- The activity, history, notification and overlay doors each open only
-  under a grant **you** give in Settings. Without the grant, the door
-  stays shut and says so.
+### Lesson 3 — Count capabilities, not strings (the v2.1 correction)
+
+Version 2.0 counted permission *strings*. Android grants location as two
+strings — fine and coarse — which are really **one capability at two
+precisions**. The double-count pushed honest apps over the HIGH line,
+including the builder's own travel app, which holds location and a
+microphone for its ask-a-question feature. The builder caught it in his
+own scan, and v2.1 was rebuilt to count capabilities: location counts
+once, however many strings declare it.
+
+*The lesson: model the real world, not the spelling of the data. And when
+your own tool misgrades your own work, believe the evidence and fix the
+model — that correction is preserved in this repository on purpose.*
+
+### Lesson 4 — A tool must state its limits, in the open
+
+Spy Detector sees **how much** data an app moves and **which** permissions
+it holds. It cannot see **what** the data is or **where** it goes — no tool
+on a stock phone can, and one that claims to is guessing. Where the
+system's traffic counters answer "unavailable," the app prints "?" rather
+than a made-up number (look at the screenshot above). A measuring tool
+that hides its blind spots is not a measuring tool.
+
+### Lesson 5 — The watcher must watch itself
+
+Spy Detector holds **no INTERNET permission**. The app that audits
+everyone else's road out has no road out of its own — deliberate, and
+verifiable by anyone in its manifest (Lesson 1, applied at home). Its two
+bound services — a notification listener that records *titles only, never
+bodies*, and an accessibility service that hunts apps drawing windows
+over others — open only under grants the phone's owner gives in Settings.
+Authority in this app is always granted, never taken.
+
+## The doors, as a tour
+
+- **SCAN NOW** — every installed app, its badge, its data sent/received.
+- **Detail screen** — one app in full: every permission behind the badge,
+  and a CLOSE button (find its call; find the permission that allows it).
+- **APP ACTIVITY** and **DATA HISTORY** — when apps run and how much they
+  move in 24 hours, under the Usage access grant.
+- **DEVICE ADMINS** — the apps holding the phone's deepest powers: lock,
+  wipe, password rules. Where a real spy would want to live.
+- **NOTIFICATIONS** — the log of titles, under the listener grant.
+- **OVERLAYS** — the Overlay Catcher's catch: background apps drawing
+  over other apps, the classic spy posture.
 
 ## How it works, block by block
 
@@ -110,23 +143,26 @@ code — or the update will not install over the old one.
   a temporary debug key is used — fine for study, but it cannot update an
   earlier install.
 
-## Study it
+## Exercises — do these in order
 
-Read in this order: the manifest first (three permissions and two bound
-services — that is the watcher's whole promise, including the INTERNET
-permission it does *not* hold), then `SpyScan`, then the doors. Then try,
-one at a time:
-
-1. Follow one grade end to end: pick an app you know, find its permissions
-   in `SpyScan`, and watch the capability count become its badge.
-2. Find where location counts once — and work out which real apps the old
-   double-count would have pushed to HIGH.
-3. Find what `QUERY_ALL_PACKAGES` changed: why the first version scanned
-   zero apps on Android 11+, and what this permission admits.
-4. Read the Overlay Catcher: which accessibility events it listens to,
-   and why drawing-over is the posture it hunts.
-5. Open the detail screen of a HIGH app and find the exact CLOSE call —
-   and the permission that allows it.
+1. **Predict before you scan.** Pick three apps on your own phone. From
+   what each one *does*, predict its grade. Then scan and grade your
+   predictions. Where you were wrong, find the permission that surprised
+   you — that surprise is the lesson working.
+2. **Follow one grade end to end.** In `SpyScan.java`, trace how one app's
+   permission list becomes a capability count, and the count becomes a
+   badge. Every statement, understood.
+3. **Break the model on purpose.** Write down a permission set that the
+   v2.0 string-counter would grade HIGH but the v2.1 capability-counter
+   grades MEDIUM. Then find, in the source, the exact place the two
+   models part ways.
+4. **Audit the auditor.** List Spy Detector's own permissions and bound
+   services from its manifest, and state — in one sentence each — why
+   each is necessary and what it cannot do.
+5. **Find the blind spot.** Locate where the "?" in the data columns is
+   produced, and what the system answered to cause it. Then state what an
+   honest repair would need (a different system service, under which
+   grant) — design it, even if you do not build it.
 
 Every statement must be understood. That is the exercise.
 
